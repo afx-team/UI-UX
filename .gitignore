@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+venv/
+ENV/
+env/
+
+# IDEs
+.vscode/
+.idea/
+.DS_Store
+
+# Model checkpoints
+checkpoints/
+*.pt
+*.pth
+*.bin
+*.safetensors
+
+# Data
+data/
+UXBench/
+*.jsonl
+
+# Results
+results/
+outputs/
+
+# Logs
+*.log
+
+# Temporary files
+tmp/
+temp/
+*.tmp

@@ -1,31 +1,145 @@
-## README的意义
+# UI-UX: User Experience Reasoning with Multimodal LLMs
 
-README 文件通常是项目的第一个入口点。你应该通过 README 明确地告诉大家，为什么他们应该使用你的项目，以及安装和使用的方法。
+[![CVPR 2026 Findings](https://img.shields.io/badge/CVPR%202026-Findings-blue)](https://cvpr.thecvf.com/)
+[![Paper](https://img.shields.io/badge/Paper-PDF-red)](./UI-UX.pdf)
+[![Model](https://img.shields.io/badge/🤗%20Model-UI--UX%2FUI--UX--4B-yellow)](https://huggingface.co/UI-UX/UI-UX-4B)
+[![Dataset](https://img.shields.io/badge/🤗%20Dataset-UI--UX%2FUXBench-green)](https://huggingface.co/datasets/UI-UX/UXBench)
 
-如果在仅仅看文档而不看代码的情况下就可以使用你的项目，该文档就完成了。 这个非常重要，因为这将使项目的文档接口与其内部实现分开，只要接口保持不变，就可以自由更改项目的内部结构。 
+**UI-UX** is a 4B parameter multimodal large language model (MLLM) specifically optimized for UI/UX defect diagnosis. Built upon Qwen3-VL-4B-Thinking and enhanced via task-aware reinforcement learning, UI-UX achieves state-of-the-art performance on UXBench.
 
-**文档，而不是代码定义了项目的使用方式。**
+## 🏆 Key Results
 
-一个规范的README文档能减少用户检索信息的时间。
+| Model | Params | UXBench Avg. |
+|-------|--------|--------------|
+| **UI-UX (Ours)** | **4B** | **79.63%** |
+| Claude-4.5-Sonnet | - | 65.50% |
+| Qwen3-VL-Thinking | 235B | 58.54% |
+| Qwen3-VL | 235B | 56.00% |
 
-## 标准 README
+## 📋 UXBench
 
-一个标准的README文件应当至少包含以下的内容：
+UXBench is the first vision-language benchmark for UX defect diagnosis, containing **2,000** VQA samples across **8 tasks** in **3 dimensions**:
 
-- 项目背景：说明创建本项目的背景与动机，创建本项目试图解决的问题 
-- 安装方法：说明如何快速上手使用该项目
-- 使用方法：列出本项目能够提供的功能以及使用这些功能的方法
-- 文档：现阶段antcode鼓励用户使用语雀组织项目文档，在README上应当放入项目的语雀文档链接
+- **Usability**: BubbleOcclT, BubbleOcclBtn, PopupNoClose
+- **Efficiency**: PopupBlock, PopupStack
+- **Trustworthiness**: MismatchBadge, MismatchContent, MismatchFunc
 
-## 附加内容
+## 🚀 Quick Start
 
-视项目的实际情况，同样也应该包含以下内容：
+### Installation
 
-- 项目特性：说明本项目相较于其他同类项目所具有的特性
-- 兼容环境：说明本项目能够在什么平台上运行
-- 使用示例：展示一些使用本项目的小demo
-- 主要项目负责人：使用“@”标注出本项目的主要负责人，方便项目的用户沟通
-- 参与贡献的方式：规定好其他用户参与本项目并贡献代码的方式
-- 项目的参与者：列出项目主要的参与人
-- 已知用户：列出已经在生产环境中使用了本项目的全部或部分组件的公司或组织
-- 赞助者：列出为本项目提供赞助的用户
+```bash
+pip install transformers>=4.51.0 torch>=2.0.0 accelerate
+```
+
+### Inference with Transformers
+
+```python
+from transformers import AutoModelForImageTextToText, AutoProcessor
+
+# default: Load the model on the available device(s)
+model = AutoModelForImageTextToText.from_pretrained(
+    "UI-UX/UI-UX-4B", dtype="auto", device_map="auto"
+)
+
+# We recommend enabling flash_attention_2 for better acceleration and memory saving, especially in multi-image and video scenarios.
+# model = AutoModelForImageTextToText.from_pretrained(
+#     "UI-UX/UI-UX-4B",
+#     dtype=torch.bfloat16,
+#     attn_implementation="flash_attention_2",
+#     device_map="auto",
+# )
+
+processor = AutoProcessor.from_pretrained("UI-UX/UI-UX-4B")
+
+messages = [
+    {
+        "role": "user",
+        "content": [
+            {
+                "type": "image",
+                "image": "https://example.com/ui_screenshot.png",
+            },
+            {"type": "text", "text": """Core Task: Evaluate, based solely on the provided single UI screenshot, whether the 'pop-up' within it offers users an explicit control for closing it.
+Options:
+A. No modal pop-up is present
+B. The modal pop-up lacks an explicit close control
+C. The modal pop-up has an explicit close control
+Output Format: Please analyze the provided UI screenshot, and output your evaluation result in the format $\boxed{X}$ (where X is one of A-C)."""},
+        ],
+    }
+]
+
+# Preparation for inference
+inputs = processor.apply_chat_template(
+    messages,
+    tokenize=True,
+    add_generation_prompt=True,
+    return_dict=True,
+    return_tensors="pt"
+)
+inputs = inputs.to(model.device)
+
+# Inference: Generation of the output
+generated_ids = model.generate(**inputs, max_new_tokens=128)
+generated_ids_trimmed = [
+    out_ids[len(in_ids) :] for in_ids, out_ids in zip(inputs.input_ids, generated_ids)
+]
+output_text = processor.batch_decode(
+    generated_ids_trimmed, skip_special_tokens=True, clean_up_tokenization_spaces=False
+)
+print(output_text)  # ["$\\boxed{C}$ The modal popup has an explicit close control."]
+```
+
+### Inference with vLLM (Recommended)
+
+```bash
+# Start server
+vllm serve UI-UX/UI-UX-4B --port 8000 --max-model-len 16384
+
+# Or use provided script
+bash cookbook/serve_vllm.sh UI-UX/UI-UX-4B 8000
+```
+
+```python
+from openai import OpenAI
+
+client = OpenAI(base_url="http://localhost:8000/v1", api_key="dummy")
+
+response = client.chat.completions.create(
+    model="UI-UX/UI-UX-4B",
+    messages=[{"role": "user", "content": [...]}],
+    max_tokens=512
+)
+print(response.choices[0].message.content)
+```
+
+## 📁 Repository Structure
+
+```
+UI-UX/
+├── cookbook/               # Usage examples
+│   ├── inference_transformers.py  # Transformers API
+│   ├── inference_vllm.py          # vLLM API
+│   ├── eval_uxbench.py            # UXBench eval
+│   ├── serve_vllm.sh              # Start vLLM server
+│   └── README.md
+├── README.md
+├── requirements.txt
+└── UI-UX.pdf              # Paper PDF
+```
+
+## 📚 Citation
+
+```bibtex
+@inproceedings{uiux2026,
+  title={Reasoning for Mobile User Experience with Multimodal LLMs: Task, Benchmark, and Approach},
+  author={Anonymous},
+  booktitle={CVPR Findings},
+  year={2026}
+}
+```
+
+## 📄 License
+
+MIT License
