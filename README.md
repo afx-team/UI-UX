@@ -6,7 +6,7 @@
 <h3 align="center">User Experience Reasoning with Multimodal LLMs</h3>
 
 <p align="center">
-  <a href="https://cvpr.thecvf.com/"><img src="https://img.shields.io/badge/CVPR%202026-Findings-blue" alt="CVPR 2026 Findings"/></a>
+  <a href="https://cvpr.thecvf.com/virtual/2026/poster/41386"><img src="https://img.shields.io/badge/CVPR%202026-Findings-blue" alt="CVPR 2026 Findings"/></a>
   <a href="https://openaccess.thecvf.com/content/CVPR2026F/papers/Mao_Reasoning_for_Mobile_User_Experience_with_Multimodal_LLMs_Task_Benchmark_CVPRF_2026_paper.pdf"><img src="https://img.shields.io/badge/Paper-PDF-red" alt="Paper"/></a>
   <a href="https://huggingface.co/afx-team/UI-UX"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Model-UI--UX-yellow" alt="Model"/></a>
   <a href="https://huggingface.co/spaces/afx-team/demo"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Space-Demo-orange" alt="Demo"/></a>

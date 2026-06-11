@@ -275,7 +275,7 @@ Upload a mobile UI screenshot and select a diagnostic task. The model will analy
 <p>
 <a href="https://huggingface.co/UI-UX/UI-UX-4B"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Model-UI--UX--4B-yellow"/></a>
 <a href="https://huggingface.co/datasets/UI-UX/UXBench"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-UXBench-green"/></a>
-<a href="https://cvpr.thecvf.com/"><img src="https://img.shields.io/badge/CVPR%202026-Findings-blue"/></a>
+<a href="https://cvpr.thecvf.com/virtual/2026/poster/41386"><img src="https://img.shields.io/badge/CVPR%202026-Findings-blue"/></a>
 </p>
         """)
 

@@ -38,3 +38,4 @@ outputs/
 tmp/
 temp/
 *.tmp
+.nfs*
