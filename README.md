@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">UI-UX</h1>
-<h3 align="center">User Experience Reasoning with Multimodal LLMs</h3>
+<h3 align="center">Reasoning for Mobile User Experience with Multimodal LLMs: Task, Benchmark, and Approach</h3>
 
 <p align="center">
   <a href="https://cvpr.thecvf.com/virtual/2026/poster/41386"><img src="https://img.shields.io/badge/CVPR%202026-Findings-blue" alt="CVPR 2026 Findings"/></a>
