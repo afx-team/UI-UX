@@ -7,15 +7,15 @@
 
 <p align="center">
   <a href="https://cvpr.thecvf.com/"><img src="https://img.shields.io/badge/CVPR%202026-Findings-blue" alt="CVPR 2026 Findings"/></a>
-  <a href="./UI-UX.pdf"><img src="https://img.shields.io/badge/Paper-PDF-red" alt="Paper"/></a>
-  <a href="https://huggingface.co/afx-team/UI-UX-4B"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Model-UI--UX--4B-yellow" alt="Model"/></a>
+  <a href="https://openaccess.thecvf.com/content/CVPR2026F/papers/Mao_Reasoning_for_Mobile_User_Experience_with_Multimodal_LLMs_Task_Benchmark_CVPRF_2026_paper.pdf"><img src="https://img.shields.io/badge/Paper-PDF-red" alt="Paper"/></a>
+  <a href="https://huggingface.co/afx-team/UI-UX"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Model-UI--UX-yellow" alt="Model"/></a>
   <a href="https://huggingface.co/spaces/afx-team/demo"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Space-Demo-orange" alt="Demo"/></a>
   <a href="#license"><img src="https://img.shields.io/badge/License-MIT-brightgreen" alt="License"/></a>
 </p>
 
 <p align="center">
-  <b>UI-UX</b> is a 4B-parameter multimodal LLM optimized for UI/UX defect diagnosis.<br/>
-  Built on Qwen3.5-4B + task-aware GRPO reinforcement learning,<br/>
+  <b>UI-UX</b> is a multimodal LLM optimized for UI/UX defect diagnosis.<br/>
+  Built on Qwen3.5 + task-aware GRPO reinforcement learning,<br/>
   it achieves <b>79.63%</b> on UXBench — surpassing Claude-4.5-Sonnet (65.50%) and GPT-4o class models.
 </p>
 
@@ -23,10 +23,10 @@
 
 ## Highlights
 
-- **State-of-the-art UX reasoning** — 79.63% on UXBench with only 4B parameters
+- **State-of-the-art UX reasoning** — 79.63% on UXBench
+- **UXBench** — first vision-language benchmark for UX defect diagnosis, 2000 samples across 8 tasks
 - **8 diagnostic tasks** covering Usability, Efficiency, and Trustworthiness
-- **Drop-in deployment** — compatible with Transformers and vLLM, OpenAI-compatible API
-- **Thinking mode** — chain-of-thought reasoning via `<think>...</think>` tokens
+- **Thinking mode** — chain-of-thought reasoning via `<think>...</think>` tokens, with reward-based mitigation of overthinking
 
 <p align="center">
   <img src="assets/fig1_tasks.jpeg" width="90%" alt="UXBench 8 Tasks"/>
@@ -37,34 +37,10 @@
 
 ## Performance
 
-Full comparison on **UXBench** (2,000 samples, 8 tasks):
-
-### Instruct Models
-
-| Model | Params | BubbleOccT | BubbleOccBtn | PopupNoClose | PopupBlock | PopupStack | MismatchBadge | MismatchContent | MismatchFunc | **AVG** |
-|-------|--------|-----------|-------------|-------------|-----------|-----------|--------------|----------------|-------------|---------|
-| Llava3-Next | 8B | 0* | 0.10 | 0.22 | 0.22 | 0.26 | 0.19 | 0* | 0* | 0.1200 |
-| Qwen2.5-VL | 72B | 0.09* | 0.51 | 0.70 | 0.55 | 0.56 | 0.69 | 0.68 | 0.71 | 0.5482 |
-| Qwen3-VL | 235B | 0.30 | 0.57 | 0.79 | 0.40 | 0.52 | 0.62 | 0.64 | 0.70 | 0.5600 |
-| InternVL-3 | 2B | 0.30 | 0.34 | 0.61 | 0.0 | 0.34 | 0.52 | 0.11 | 0.08 | 0.2875 |
-| InternVL-3.5 | 2B | 0.42 | 0.34 | 0.43 | 0.26 | 0.37 | 0.61 | 0.72 | 0.76 | 0.4888 |
-| MiniCPM-V-4.5 | 8B | 0.30 | 0.39 | 0.56 | 0.33 | 0.55 | 0.53 | 0.65 | 0.76 | 0.5086 |
-
-### Reasoning Models
-
-| Model | Params | BubbleOccT | BubbleOccBtn | PopupNoClose | PopupBlock | PopupStack | MismatchBadge | MismatchContent | MismatchFunc | **AVG** |
-|-------|--------|-----------|-------------|-------------|-----------|-----------|--------------|----------------|-------------|---------|
-| GLM-4.1-Thinking | 9B | 0* | 0.60 | 0.62 | 0.34 | 0.32 | 0.32 | 0.04* | 0.01* | 0.2813 |
-| Qwen3-VL-Thinking | 4B | 0.47 | 0.49 | 0.72 | 0.39 | 0.50 | 0.52 | 0.63 | 0.65 | 0.5254 |
-| Qwen3-VL-Thinking | 235B | 0.52 | 0.61 | **0.82** | 0.47 | 0.56 | 0.54 | 0.64 | 0.70 | 0.5854 |
-| InternVL-3.5 | 4B | 0* | 0.39 | 0.65 | 0.38 | 0.50 | 0.59 | 0.68 | 0.72 | 0.4888 |
-| MimoVL-0528 | 7B | 0.58 | 0.56 | 0.74 | 0.41 | 0.52 | 0.54 | 0.40 | 0.60 | 0.5438 |
-| Claude-3.7-Sonnet | – | 0.64 | 0.66 | 0.78 | 0.56 | 0.53 | 0.61 | 0.65 | **0.76** | 0.6488 |
-| Claude-4-Sonnet | – | 0.64 | 0.52 | 0.77 | 0.46 | 0.52 | 0.68 | 0.66 | 0.74 | 0.6238 |
-| Claude-4.5-Sonnet | – | 0.65 | 0.55 | 0.77 | 0.53 | 0.66 | 0.70 | 0.66 | 0.72 | 0.6550 |
-| **UI-UX (Ours)** | **4B** | **0.79** | **0.88** | 0.79 | **0.77** | **0.94** | **0.72** | **0.71** | **0.76** | **0.7963** |
-
-> \* indicates format parsing failures or excessively long reasoning outputs during evaluation.
+<p align="center">
+  <img src="assets/Benchmark.png" width="90%" alt="Performance comparison on UXBench"/>
+  <br/><em>Performance comparison of different models on UXBench (2,000 samples, 8 tasks)</em>
+</p>
 
 ---
 
@@ -75,7 +51,7 @@ Full comparison on **UXBench** (2,000 samples, 8 tasks):
   <br/><em>Training pipeline: Raw Data Collection → Label → Final Train Datasets → GRPO with Asymmetric Transition Reward</em>
 </p>
 
-- **Base model**: Qwen3.5-4B (paper used Qwen3-VL-4B-Thinking; this release upgrades to Qwen3.5-4B)
+- **Base model**: Qwen3.5 (paper used Qwen3-VL-Thinking; this release upgrades to Qwen3.5)
 - **Training**: GRPO with Asymmetric Transition Reward
 - **Data**: Multi-task UX datasets (BubbleBtn, BubbleNum, MiniPgm, ModelClose, MultiModel, TextCon, TextOcc, MarkerCons)
 - **Context length**: 16K tokens
@@ -96,9 +72,9 @@ pip install -r requirements.txt
 from transformers import AutoModelForImageTextToText, AutoProcessor
 
 model = AutoModelForImageTextToText.from_pretrained(
-    "afx-team/UI-UX-4B", dtype="auto", device_map="auto"
+    "afx-team/UI-UX", dtype="auto", device_map="auto"
 )
-processor = AutoProcessor.from_pretrained("afx-team/UI-UX-4B")
+processor = AutoProcessor.from_pretrained("afx-team/UI-UX")
 
 messages = [
     {
@@ -128,7 +104,7 @@ print(response)
 ### Inference with vLLM (Recommended)
 
 ```bash
-vllm serve afx-team/UI-UX-4B --port 8000 --max-model-len 16384 \
+vllm serve afx-team/UI-UX --port 8000 --max-model-len 16384 \
     --dtype bfloat16 --enable-reasoning --reasoning-parser deepseek_r1
 ```
 
@@ -137,7 +113,7 @@ from openai import OpenAI
 
 client = OpenAI(base_url="http://localhost:8000/v1", api_key="dummy")
 response = client.chat.completions.create(
-    model="afx-team/UI-UX-4B",
+    model="afx-team/UI-UX",
     messages=[{"role": "user", "content": [...]}],
     max_tokens=8192
 )
