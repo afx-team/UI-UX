@@ -8,6 +8,9 @@ pillow>=10.0.0
 vllm>=0.9.0
 openai>=1.0.0
 
+# For Gradio demo
+gradio>=4.0.0
+
 # For evaluation
 tqdm
 datasets
