@@ -1,16 +1,3 @@
----
-title: UI-UX UX Defect Diagnosis
-emoji: 🤗
-colorFrom: blue
-colorTo: purple
-sdk: gradio
-sdk_version: "5.29.0"
-app_file: app.py
-pinned: false
-license: mit
-hardware: zero-a10g
----
-
 <h1 align="center">
   <img src="assets/logo.svg" width="60" alt="UI-UX Logo"/>
   UI-UX
