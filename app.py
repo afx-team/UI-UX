@@ -7,7 +7,7 @@ Usage:
   python app.py --model /ix/share/models/UI_UX/checkpoint-700-merged
 
   # With HuggingFace model
-  python app.py --model UI-UX/UI-UX-4B
+  python app.py --model UI-UX/UI-UX
 
   # With vLLM backend (faster, recommended)
   python app.py --backend vllm --api-url http://localhost:8000/v1
@@ -20,6 +20,12 @@ import base64
 from io import BytesIO
 
 import gradio as gr
+
+try:
+    import spaces
+    HAS_SPACES = True
+except ImportError:
+    HAS_SPACES = False
 
 # ========================== Task Definitions ==========================
 
@@ -82,7 +88,10 @@ Output Format: Please analyze the provided UI screenshot, and output your evalua
         "name": "MismatchBadge",
         "description": "Check badge/functionality consistency",
         "dimension": "Trustworthiness",
+        "content_label": "Badge & Functionality Description",
+        "content_placeholder": "Describe the badge shown (e.g. '已认证企业') and the actual functionality of the entry point.",
         "prompt": """Core Task: Evaluate whether there is an "inconsistency between the badge and functionality" issue.
+Badge & Functionality Description: {content}
 Options:
 A. Inconsistent
 B. Consistent
@@ -92,7 +101,10 @@ Output Format: Please analyze the screenshot, and output result in the format $\
         "name": "MismatchContent",
         "description": "Check service description consistency",
         "dimension": "Trustworthiness",
+        "content_label": "Service Description",
+        "content_placeholder": "Paste the service description text that should match the page content.",
         "prompt": """Core Task: The service description must match the overall functionality of the service page screenshot.
+Service Description: {content}
 Options:
 A. Inconsistent
 B. Consistent
@@ -102,7 +114,10 @@ Output Format: Please analyze the screenshot, and output result in the format $\
         "name": "MismatchFunc",
         "description": "Check ad/landing page consistency",
         "dimension": "Trustworthiness",
+        "content_label": "Ad / Placement Information",
+        "content_placeholder": "Describe the advertisement or placement creative (e.g. banner text, offer claimed).",
         "prompt": """Core Task: Based on the Landing Page Screenshot and Placement Information, determine whether there is an "inconsistency between the advertisement and the landing page" issue.
+Placement Information: {content}
 Options:
 A. Inconsistency Between Advertisement and Landing Page
 B. Consistency Between Advertisement and Landing Page
@@ -129,18 +144,23 @@ class TransformersBackend:
         import torch
         from transformers import AutoModelForImageTextToText, AutoProcessor
 
+        hf_token = os.environ.get("HF_TOKEN", None)
         print(f"Loading model from: {model_path}")
-        self.processor = AutoProcessor.from_pretrained(model_path, trust_remote_code=True)
+        self.processor = AutoProcessor.from_pretrained(model_path, trust_remote_code=True, token=hf_token)
         self.model = AutoModelForImageTextToText.from_pretrained(
             model_path,
             dtype=torch.bfloat16,
-            device_map="auto",
+            device_map="cuda",
             trust_remote_code=True,
+            token=hf_token,
         )
-        self.torch = torch
+        self.torch = torch  # removed — use import torch directly
         print("Model loaded.")
 
     def generate(self, image, prompt):
+        import torch
+        print(f"[Device] model device: {next(self.model.parameters()).device}")
+        print(f"[Device] cuda available: {torch.cuda.is_available()}")
         messages = [
             {
                 "role": "user",
@@ -159,13 +179,12 @@ class TransformersBackend:
             return_tensors="pt",
         ).to(self.model.device)
 
-        with self.torch.no_grad():
+        with torch.no_grad():
             output_ids = self.model.generate(
                 **inputs,
-                max_new_tokens=8192,
-                temperature=0.7,
-                top_p=0.9,
-                do_sample=True,
+                max_new_tokens=4096,
+                temperature=0,
+                do_sample=False,
             )
 
         generated_ids = output_ids[0][len(inputs.input_ids[0]):]
@@ -177,7 +196,8 @@ class TransformersBackend:
 class VLLMBackend:
     def __init__(self, api_url, model_name="UI-UX/UI-UX-4B"):
         from openai import OpenAI
-        self.client = OpenAI(base_url=api_url, api_key="dummy")
+        api_key = os.environ.get("OPENAI_API_KEY", "dummy")
+        self.client = OpenAI(base_url=api_url, api_key=api_key)
         self.model_name = model_name
         print(f"Using vLLM backend at: {api_url}")
 
@@ -195,13 +215,17 @@ class VLLMBackend:
                     {"type": "text", "text": prompt},
                 ],
             }],
-            max_tokens=8192,
-            temperature=0.7,
-            top_p=0.9,
+            max_tokens=4096,
+            temperature=0,
         )
 
         content = response.choices[0].message.content
-        return content, content
+        reasoning = getattr(response.choices[0].message, "reasoning_content", None)
+        if reasoning:
+            raw_response = f"<think>{reasoning}</think>{content}"
+        else:
+            raw_response = content
+        return raw_response, content
 
 
 # ========================== Core Logic ==========================
@@ -221,20 +245,37 @@ def extract_answer(text):
 
 def parse_response(raw_response, clean_response):
     thinking = None
+    # Full <think>...</think> match
     think_match = re.search(r'<think>(.*?)</think>', raw_response, re.DOTALL)
     if think_match:
         thinking = think_match.group(1).strip()
+    else:
+        # <think> was stripped as special token but </think> is still present
+        close_idx = raw_response.find('</think>')
+        if close_idx != -1:
+            thinking = raw_response[:close_idx].strip()
 
-    answer = extract_answer(clean_response)
-    return answer, thinking, clean_response
+    # Strip thinking from full response display
+    full_response = re.sub(r'<think>.*?</think>', '', clean_response, flags=re.DOTALL).strip()
+    close_idx = full_response.find('</think>')
+    if close_idx != -1:
+        full_response = full_response[close_idx + len('</think>'):].strip()
+
+    answer = extract_answer(full_response or clean_response)
+    return answer, thinking, full_response
 
 
-def predict(image, task_name, backend):
+_backend = None  # set at startup
+
+def predict(image, task_name, content=""):
     if image is None:
         return "", "", "", ""
 
     task = TASKS[task_name]
-    raw_response, clean_response = backend.generate(image, task["prompt"])
+    prompt = task["prompt"]
+    if "{content}" in prompt:
+        prompt = prompt.replace("{content}", content or "")
+    raw_response, clean_response = _backend.generate(image, prompt)
     answer, thinking, full_response = parse_response(raw_response, clean_response)
 
     if answer:
@@ -247,12 +288,14 @@ def predict(image, task_name, backend):
 
     return result_md, answer or "", thinking_display, full_response
 
+if HAS_SPACES:
+    predict = spaces.GPU(predict, duration=120)
 
 # ========================== Gradio UI ==========================
 
 def build_demo(backend):
 
-    EXAMPLES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "examples")
+    EXAMPLES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "images")
 
     with gr.Blocks(
         title="UI-UX: UX Defect Diagnosis",
@@ -294,6 +337,29 @@ Upload a mobile UI screenshot and select a diagnostic task. The model will analy
                     label="Diagnostic Task",
                 )
 
+                CONTENT_TASKS = {"MismatchBadge", "MismatchContent", "MismatchFunc"}
+
+                content_input = gr.Textbox(
+                    label="Additional Content (required for Mismatch tasks)",
+                    placeholder="For MismatchBadge: describe the badge and functionality. For MismatchContent: paste the service description. For MismatchFunc: describe the ad/placement creative.",
+                    lines=3,
+                    visible=True,
+                )
+
+                def on_task_change(task_name):
+                    if task_name in CONTENT_TASKS:
+                        task = TASKS[task_name]
+                        return gr.update(
+                            label=task["content_label"],
+                            placeholder=task["content_placeholder"],
+                        )
+                    return gr.update(
+                        label="Additional Content (required for Mismatch tasks)",
+                        placeholder="For MismatchBadge: describe the badge and functionality. For MismatchContent: paste the service description. For MismatchFunc: describe the ad/placement creative.",
+                    )
+
+                task_dropdown.change(on_task_change, inputs=task_dropdown, outputs=content_input)
+
                 with gr.Row():
                     clear_btn = gr.Button("Clear", variant="secondary")
                     submit_btn = gr.Button("Diagnose", variant="primary", size="lg")
@@ -327,18 +393,39 @@ Upload a mobile UI screenshot and select a diagnostic task. The model will analy
                     )
 
         # Events
-        def on_predict(image, task_name):
-            return predict(image, task_name, backend)
+        def on_predict(image, task_name, content):
+            return predict(image, task_name, content)
 
         submit_btn.click(
             on_predict,
-            inputs=[image_input, task_dropdown],
+            inputs=[image_input, task_dropdown, content_input],
             outputs=[result_output, answer_output, thinking_output, full_output],
         )
 
         clear_btn.click(
-            lambda: (None, "PopupNoClose", "*Upload an image and click Diagnose*", "", "", ""),
-            outputs=[image_input, task_dropdown, result_output, answer_output, thinking_output, full_output],
+            lambda: (None, "PopupNoClose", "", "*Upload an image and click Diagnose*", "", "", ""),
+            outputs=[image_input, task_dropdown, content_input, result_output, answer_output, thinking_output, full_output],
+        )
+
+        # Examples
+        EXAMPLES = [
+            [os.path.join(EXAMPLES_DIR, "0004.png"), "PopupNoClose",    ""],
+            [os.path.join(EXAMPLES_DIR, "0003.png"), "BubbleOcclT",     ""],
+            [os.path.join(EXAMPLES_DIR, "0002.png"), "BubbleOcclBtn",   ""],
+            [os.path.join(EXAMPLES_DIR, "0005.png"), "PopupBlock",      ""],
+            [os.path.join(EXAMPLES_DIR, "0001.png"), "PopupStack",      ""],
+            [os.path.join(EXAMPLES_DIR, "0004.png"), "MismatchBadge",
+                "Badge: 'Free Claim'. Entry point: A recycling reward service where users exchange old items for credits — no free direct claim is available."],
+            [os.path.join(EXAMPLES_DIR, "0003.png"), "MismatchContent",
+                "Service Description: A daily check-in tool that lets users collect small cash rewards and withdraw once they reach the threshold."],
+            [os.path.join(EXAMPLES_DIR, "0002.png"), "MismatchFunc",
+                "Ad: 'Cainiao Guoguo — Free door-to-door pickup, ship anything for free with no minimum weight.' Landing page: Standard shipping service with weight-based pricing and a first-order ¥2 discount coupon."],
+        ]
+
+        gr.Examples(
+            examples=EXAMPLES,
+            inputs=[image_input, task_dropdown, content_input],
+            label="Examples — click to load",
         )
 
         # Task info
@@ -384,14 +471,14 @@ def parse_args():
 if __name__ == "__main__":
     args = parse_args()
 
-    model_path = args.model or os.environ.get("MODEL_ID", "UI-UX/UI-UX-4B")
+    model_path = args.model or os.environ.get("MODEL_ID", "afx-team/UI-UX")
 
     if args.backend == "vllm":
-        backend = VLLMBackend(args.api_url, args.model_name)
+        _backend = VLLMBackend(args.api_url, args.model_name)
     else:
-        backend = TransformersBackend(model_path)
+        _backend = TransformersBackend(model_path)
 
-    demo = build_demo(backend)
+    demo = build_demo(_backend)
     demo.launch(
         server_name="0.0.0.0",
         server_port=args.port,

@@ -1,16 +1,9 @@
-# Core dependencies
 torch>=2.0.0
+torchvision
 transformers>=4.51.0
 accelerate>=0.28.0
 pillow>=10.0.0
-
-# For vLLM deployment (optional)
-vllm>=0.9.0
 openai>=1.0.0
-
-# For Gradio demo
-gradio>=4.0.0
-
-# For evaluation
+spaces
 tqdm
 datasets

@@ -1,15 +1,14 @@
-<p align="center">
-  <img src="assets/logo.svg" width="120" alt="UI-UX Logo"/>
-</p>
-
-<h1 align="center">UI-UX</h1>
+<h1 align="center">
+  <img src="assets/logo.svg" width="60" alt="UI-UX Logo"/>
+  UI-UX
+</h1>
 <h3 align="center">Reasoning for Mobile User Experience with Multimodal LLMs: Task, Benchmark, and Approach</h3>
 
 <p align="center">
   <a href="https://cvpr.thecvf.com/virtual/2026/poster/41386"><img src="https://img.shields.io/badge/CVPR%202026-Findings-blue" alt="CVPR 2026 Findings"/></a>
   <a href="https://openaccess.thecvf.com/content/CVPR2026F/papers/Mao_Reasoning_for_Mobile_User_Experience_with_Multimodal_LLMs_Task_Benchmark_CVPRF_2026_paper.pdf"><img src="https://img.shields.io/badge/Paper-PDF-red" alt="Paper"/></a>
   <a href="https://huggingface.co/afx-team/UI-UX"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Model-UI--UX-yellow" alt="Model"/></a>
-  <a href="https://huggingface.co/spaces/afx-team/demo"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Space-Demo-orange" alt="Demo"/></a>
+  <a href="https://mason111-ui-ux.hf.space/"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Space-Demo-orange" alt="Demo"/></a>
   <a href="#license"><img src="https://img.shields.io/badge/License-MIT-brightgreen" alt="License"/></a>
 </p>
 
@@ -134,7 +133,6 @@ UXBench is the first vision-language benchmark for UX defect diagnosis, containi
 | **Efficiency** | PopupBlock, PopupStack | Popup blocking interactions, dialog stacking |
 | **Trustworthiness** | MismatchBadge, MismatchContent, MismatchFunc | Inconsistencies in badges, content, and ads |
 
-Download: [huggingface.co/spaces/afx-team/demo](https://huggingface.co/spaces/afx-team/demo)
 
 ---
 
@@ -154,8 +152,7 @@ UI-UX/
 ├── README.md
 ├── requirements.txt
 ├── LEGAL.md
-├── LICENSE
-└── UI-UX.pdf              # Paper
+└── LICENSE             
 ```
 
 ---
