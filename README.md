@@ -60,8 +60,8 @@ UI-UX is part of a family of multimodal models for user interfaces developed at
 
 | Project | Focus | Links |
 |---------|-------|-------|
-| **UI-UX** *(this repo)* | UX defect diagnosis and experience-centered reasoning; introduces the UXBench benchmark | [Paper](https://openaccess.thecvf.com/content/CVPR2026F/papers/Mao_Reasoning_for_Mobile_User_Experience_with_Multimodal_LLMs_Task_Benchmark_CVPRF_2026_paper.pdf) · [Model](https://huggingface.co/afx-team/UI-UX) · [Demo](https://mason111-ui-ux.hf.space/) |
-| **[UI-UG](https://github.com/afx-team/UI-UG)** | A unified MLLM for UI **U**nderstanding and **G**eneration: referring, grounding, captioning, and generation | [Paper](https://arxiv.org/abs/2509.24361) · [Repo](https://github.com/afx-team/UI-UG) |
+| **[UI-UX](https://github.com/afx-team/UI-UX)** *(this repo)* | UX defect diagnosis and experience-centered reasoning; introduces the UXBench benchmark | [![Stars](https://img.shields.io/github/stars/afx-team/UI-UX?style=social)](https://github.com/afx-team/UI-UX) [Paper](https://openaccess.thecvf.com/content/CVPR2026F/papers/Mao_Reasoning_for_Mobile_User_Experience_with_Multimodal_LLMs_Task_Benchmark_CVPRF_2026_paper.pdf) · [Model](https://huggingface.co/afx-team/UI-UX) · [Demo](https://mason111-ui-ux.hf.space/) |
+| **[UI-UG](https://github.com/afx-team/UI-UG)** | A unified MLLM for UI **U**nderstanding and **G**eneration: referring, grounding, captioning, and generation | [![Stars](https://img.shields.io/github/stars/afx-team/UI-UG?style=social)](https://github.com/afx-team/UI-UG) [Paper](https://arxiv.org/abs/2509.24361) · [Repo](https://github.com/afx-team/UI-UG) |
 
 ---
 

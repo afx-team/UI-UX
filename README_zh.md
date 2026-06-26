@@ -54,8 +54,8 @@ UI-UX 是**蚂蚁集团**面向用户界面的多模态模型系列之一：
 
 | 项目 | 定位 | 链接 |
 |------|------|------|
-| **UI-UX** *(本仓库)* | UX 缺陷诊断与以体验为中心的推理；提出 UXBench 基准 | [论文](https://openaccess.thecvf.com/content/CVPR2026F/papers/Mao_Reasoning_for_Mobile_User_Experience_with_Multimodal_LLMs_Task_Benchmark_CVPRF_2026_paper.pdf) · [模型](https://huggingface.co/afx-team/UI-UX) · [Demo](https://mason111-ui-ux.hf.space/) |
-| **[UI-UG](https://github.com/afx-team/UI-UG)** | 统一的 UI **理解（U**nderstanding**）与生成（G**eneration**）多模态模型：referring、grounding、captioning、generation | [论文](https://arxiv.org/abs/2509.24361) · [仓库](https://github.com/afx-team/UI-UG) |
+| **[UI-UX](https://github.com/afx-team/UI-UX)** *(本仓库)* | UX 缺陷诊断与以体验为中心的推理；提出 UXBench 基准 | [![Stars](https://img.shields.io/github/stars/afx-team/UI-UX?style=social)](https://github.com/afx-team/UI-UX) [论文](https://openaccess.thecvf.com/content/CVPR2026F/papers/Mao_Reasoning_for_Mobile_User_Experience_with_Multimodal_LLMs_Task_Benchmark_CVPRF_2026_paper.pdf) · [模型](https://huggingface.co/afx-team/UI-UX) · [Demo](https://mason111-ui-ux.hf.space/) |
+| **[UI-UG](https://github.com/afx-team/UI-UG)** | 统一的 UI **理解（U**nderstanding**）与生成（G**eneration**）多模态模型：referring、grounding、captioning、generation | [![Stars](https://img.shields.io/github/stars/afx-team/UI-UG?style=social)](https://github.com/afx-team/UI-UG) [论文](https://arxiv.org/abs/2509.24361) · [仓库](https://github.com/afx-team/UI-UG) |
 
 ---
 
